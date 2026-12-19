@@ -1,0 +1,49 @@
+#pip install sf ggplot2 dplyr
+
+library(sf)
+library(ggplot2)
+library(dplyr)
+
+
+# contours des IRIS
+iris <- st_read("~/Desktop/quant_socio/projet/iris.geojson")
+
+#garder uniquement les IRIS de Paris 
+iris_paris <- iris %>%
+  filter(startsWith(as.character(code_insee), "75"))
+
+
+# données INSEE revenus 2021
+revenus <- read.csv("~/Desktop/quant_socio/projet/base_IRIS_revenus_2021/BASE_TD_FILO_IRIS_2021_DEC.csv", sep = ";")
+
+iris_revenus <- merge(x = iris_paris, y = revenus, by.x = "code_iris", by.y = "IRIS", all.x = TRUE)
+
+iris_revenus$DEC_MED21 <- as.numeric(iris_revenus$DEC_MED21)
+
+hist(iris_revenus$DEC_MED21, main = "Histogramme des revenus médians à Paris (2021)", xlab = "Revenus médians", border = "darkolivegreen", col = "darkolivegreen2")
+
+ggplot() +
+  geom_sf(data = iris_revenus,
+          aes(fill = DEC_MED21),
+          linewidth = 0.2,
+          color = "white") +
+  scale_fill_distiller(
+    type = "seq",
+    palette = "Greens",
+    breaks = quantile(iris_revenus$DEC_MED21, na.rm = TRUE),
+    direction = 1
+  ) +
+  theme_void() +
+  theme(
+    legend.position = "right",
+    legend.key.height = unit(1.2, "cm"),
+    legend.key.width = unit(0.4, "cm"),
+    legend.title = element_text(size = 10, face = "bold"),
+    legend.text = element_text(size = 9)
+  ) + # <--- la parenthèse fermante manquait ici
+  labs(
+    fill = "Revenu médian (en euros)",
+    title = "Revenu médian disponible par IRIS à Paris"
+  )
+
+
