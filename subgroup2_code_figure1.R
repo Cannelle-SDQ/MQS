@@ -28,6 +28,7 @@ iris_revenus$revenu_class <- cut(
   include.lowest = TRUE,
   labels = c("Lowest incomes","Low incomes","Middle incomes","High incomes","Highest incomes"))
 
+table(iris_revenus$revenu_class, useNA = "ifany")
 
 
 # FIGURE -------------------------------
